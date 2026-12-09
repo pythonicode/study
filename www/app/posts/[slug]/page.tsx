@@ -36,11 +36,11 @@ export default async function PostPage({ params }: PageProps<"/posts/[slug]">) {
         preloadHero
         linkTitle={false}
       />
-      <nav className="post-nav" aria-label="More posts">
+      <nav className="post-nav" aria-label="More notes">
         <div>
           {older ? (
             <Link href={`/posts/${older.slug}`}>
-              <span>Previous</span>
+              <span>Earlier</span>
               {older.title}
             </Link>
           ) : null}
@@ -48,7 +48,7 @@ export default async function PostPage({ params }: PageProps<"/posts/[slug]">) {
         <div>
           {newer ? (
             <Link href={`/posts/${newer.slug}`}>
-              <span>Next</span>
+              <span>Later</span>
               {newer.title}
             </Link>
           ) : null}

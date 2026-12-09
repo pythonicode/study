@@ -1,0 +1,10 @@
+{
+  "name": "running-economy-study",
+  "private": true,
+  "scripts": {
+    "dev": "npm --prefix www run dev",
+    "build": "npm --prefix www run build",
+    "start": "npm --prefix www run start",
+    "lint": "npm --prefix www run lint"
+  }
+}

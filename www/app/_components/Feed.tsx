@@ -32,12 +32,12 @@ export function Feed({ items }: { items: ReactNode[] }) {
       {items.slice(0, count)}
       {done ? (
         <p className="feed-end">
-          <span>End of feed</span>
-          <span>You have reached the first post.</span>
+          <span>End of notes</span>
+          <span>This is the earliest entry.</span>
         </p>
       ) : (
         <div ref={sentinelRef} className="feed-loading" aria-hidden="true">
-          Loading earlier posts…
+          Earlier notes…
         </div>
       )}
     </>

@@ -1,12 +1,18 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Source_Sans_3, Source_Serif_4 } from "next/font/google";
 import Link from "next/link";
 import "./globals.css";
 
-const inter = Inter({
+const serif = Source_Serif_4({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-inter",
+  variable: "--font-source-serif",
+});
+
+const sans = Source_Sans_3({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-source-sans",
 });
 
 export const metadata: Metadata = {
@@ -20,12 +26,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
         <header className="masthead">
-          <div className="page masthead-inner">
+          <div className="page">
             <Link href="/" className="masthead-title">
-              <span className="mark" aria-hidden="true" />
               Running Economy Beyond the Treadmill
             </Link>
             <p className="masthead-sub">
@@ -36,9 +41,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {children}
         <footer className="site-footer">
           <div className="page site-footer-inner">
-            <p>
-              Anthony Riley, University of Gothenburg
-            </p>
+            <p>Anthony Riley, University of Gothenburg</p>
             <p>João Magalhães, Örebro University</p>
           </div>
         </footer>

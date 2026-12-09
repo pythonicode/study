@@ -13,7 +13,7 @@ export function Figure({ src, alt, caption, className, preload }: FigureProps) {
         src={src}
         alt={alt}
         preload={preload}
-        sizes="(min-width: 72rem) 68rem, 100vw"
+        sizes="(min-width: 44rem) 40rem, 100vw"
       />
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
