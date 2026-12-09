@@ -25,3 +25,10 @@ yarn-error.log*
 
 .env*
 .vercel
+
+# private athlete identifiers
+data/athlete_id_mapping.txt
+data/athlete_mapping.csv
+
+# local playground copies of the study tables
+www/public/playground-data/*.parquet

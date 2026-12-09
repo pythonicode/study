@@ -1,0 +1,20 @@
+
+=== Excluding outlier conditions (n=17) ===
+Treadmill alone explains          R2 = 0.77  95% CI 0.54-0.91
+Sex alone explains                R2 = 0.57
+Sex + treadmill                   R2 = 0.79  95% CI 0.59-0.95
+Treadmill, beyond sex (partial R2)    = 0.50  95% CI 0.06-0.79  (Fisher-z: 0.11-0.80)
+=> unexplained by treadmill (sex-adjusted) = 50%  (95% CI 21%-94%)
+Slope: +1 km/h treadmill -> +0.52 km/h forest  (95% CI 0.15-0.80)
+Measurement reliability (within sex): treadmill 0.98, forest 0.86; noise-corrected partial r = 0.77 -> partial R2 ~ 0.60
+Mean jackknife SE: treadmill 0.10 km/h, forest 0.20 km/h
+
+=== All athletes (n=19) ===
+Treadmill alone explains          R2 = 0.79  95% CI 0.62-0.90
+Sex alone explains                R2 = 0.42
+Sex + treadmill                   R2 = 0.79  95% CI 0.64-0.92
+Treadmill, beyond sex (partial R2)    = 0.64  95% CI 0.26-0.84  (Fisher-z: 0.28-0.85)
+=> unexplained by treadmill (sex-adjusted) = 36%  (95% CI 16%-74%)
+Slope: +1 km/h treadmill -> +0.67 km/h forest  (95% CI 0.33-0.91)
+Measurement reliability (within sex): treadmill 0.99, forest 0.92; noise-corrected partial r = 0.84 -> partial R2 ~ 0.70
+Mean jackknife SE: treadmill 0.10 km/h, forest 0.19 km/h

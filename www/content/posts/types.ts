@@ -15,6 +15,6 @@ export type Post = {
   date: string;
   summary: string;
   byline?: string[];
-  hero: PostImage;
+  hero?: PostImage;
   Body: ComponentType;
 };

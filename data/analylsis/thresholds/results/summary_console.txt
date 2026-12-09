@@ -1,0 +1,31 @@
+athlete_id tm_site  tm_v4_kmh  tm_loo_range_kmh  forest_v4_kmh  forest_loo_range_kmh  tm_low_confidence  forest_low_confidence forest_condition_flag  ratio_forest_tm
+       P01     IFK      18.94              0.23          11.92                  0.27              False                  False                   NaN             0.63
+       P02     CHP      20.43              0.15          12.37                  0.48              False                  False                   NaN             0.61
+       P03     IFK      15.64              0.21           9.50                  0.03              False                  False                   NaN             0.61
+       P04     IFK      17.70              0.27           9.91                  0.07              False                  False                   NaN             0.56
+       P05     CHP      20.50              0.13          13.40                  0.17              False                  False          outlier_fast             0.65
+       P06     IFK      19.61              0.11          12.21                  0.73              False                   True                   NaN             0.62
+       P07     IFK      17.30              0.16           9.92                  0.33              False                  False                   NaN             0.57
+       P08     IFK      16.45              0.12           9.76                  0.40              False                  False                   NaN             0.59
+       P10     CHP      19.35              0.12          12.79                  0.73              False                   True                   NaN             0.66
+       P11     IFK      18.72              0.07          11.99                  0.44              False                  False                   NaN             0.64
+       P12     IFK      17.59              0.31          10.79                  0.25              False                  False                   NaN             0.61
+       P13     CHP      20.24              0.19          12.00                  0.20              False                  False                   NaN             0.59
+       P14     IFK      18.62              0.08          11.86                  0.09              False                  False                   NaN             0.64
+       P15     IFK      19.76              0.09          11.05                  0.23              False                  False                   NaN             0.56
+       P16     CHP      17.50              0.25          10.12                  0.24              False                  False          outlier_slow             0.58
+       P17     IFK      18.94              0.03          11.89                  0.13              False                  False                   NaN             0.63
+       P18     IFK      19.18              0.00          11.80                  0.08              False                  False                   NaN             0.62
+       P19     IFK      19.10              0.15          11.63                  0.01              False                  False                   NaN             0.61
+       P20     CHP      20.75              0.08          12.32                  0.32              False                  False                   NaN             0.59
+
+All athletes: n=19  Pearson r=0.88 (p=0.000)  Spearman rho=0.84 (p=0.000)  forest = 0.70 x treadmill -1.75  ratio mean 0.609 (SD 0.029)  tm-forest mean 7.32 km/h
+Excluding outlier conditions: n=17  Pearson r=0.86 (p=0.000)  Spearman rho=0.80 (p=0.000)  forest = 0.64 x treadmill -0.65  ratio mean 0.608 (SD 0.028)  tm-forest mean 7.33 km/h
+Excl. outliers and low-confidence: n=15  Pearson r=0.88 (p=0.000)  Spearman rho=0.81 (p=0.000)  forest = 0.61 x treadmill -0.14  ratio mean 0.604 (SD 0.026)  tm-forest mean 7.38 km/h
+Site IFK only (excl. outliers): n=13  Pearson r=0.86 (p=0.000)  Spearman rho=0.68 (p=0.011)  forest = 0.69 x treadmill -1.52  ratio mean 0.607 (SD 0.028)  tm-forest mean 7.18 km/h
+Site CHP only (excl. outliers): n=4  Pearson r=-0.69 (p=0.314)  Spearman rho=-0.40 (p=0.600)  forest = -0.37 x treadmill +19.79  ratio mean 0.613 (SD 0.032)  tm-forest mean 7.82 km/h
+
+Sensitivity (flagged samples kept instead of excluded):
+athlete_id  tm_v4_kmh  forest_v4_kmh  tm_v4_keepflags  forest_v4_keepflags
+       P02      20.43          12.37            20.43                11.74
+       P16      17.50          10.12            17.85                10.12

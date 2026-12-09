@@ -42,7 +42,9 @@ export function PostArticle({
           </p>
         ) : null}
       </header>
-      <Figure {...post.hero} className="hero" preload={preloadHero} />
+      {post.hero ? (
+        <Figure {...post.hero} className="hero" preload={preloadHero} />
+      ) : null}
       <div className="prose">
         <Body />
       </div>

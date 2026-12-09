@@ -1,0 +1,10 @@
+All athletes: n=19  Pearson r=0.88 (p=0.000)  Spearman rho=0.84 (p=0.000)  forest = 0.70 x treadmill -1.75  ratio mean 0.609 (SD 0.029)  tm-forest mean 7.32 km/h
+Excluding outlier conditions: n=17  Pearson r=0.86 (p=0.000)  Spearman rho=0.80 (p=0.000)  forest = 0.64 x treadmill -0.65  ratio mean 0.608 (SD 0.028)  tm-forest mean 7.33 km/h
+Excl. outliers and low-confidence: n=15  Pearson r=0.88 (p=0.000)  Spearman rho=0.81 (p=0.000)  forest = 0.61 x treadmill -0.14  ratio mean 0.604 (SD 0.026)  tm-forest mean 7.38 km/h
+Site IFK only (excl. outliers): n=13  Pearson r=0.86 (p=0.000)  Spearman rho=0.68 (p=0.011)  forest = 0.69 x treadmill -1.52  ratio mean 0.607 (SD 0.028)  tm-forest mean 7.18 km/h
+Site CHP only (excl. outliers): n=4  Pearson r=-0.69 (p=0.314)  Spearman rho=-0.40 (p=0.600)  forest = -0.37 x treadmill +19.79  ratio mean 0.613 (SD 0.032)  tm-forest mean 7.82 km/h
+
+Sensitivity (flagged samples kept instead of excluded):
+athlete_id  tm_v4_kmh  forest_v4_kmh  tm_v4_keepflags  forest_v4_keepflags
+       P02      20.43          12.37            20.43                11.74
+       P16      17.50          10.12            17.85                10.12

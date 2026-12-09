@@ -36,6 +36,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <p className="masthead-sub">
               A two-condition lactate study in orienteers
             </p>
+            <nav className="masthead-actions" aria-label="Site">
+              <Link href="/">Home</Link>
+              <button type="button" disabled>
+                Read the Paper
+                <span className="badge">Coming soon</span>
+              </button>
+              <Link href="/playground">Playground</Link>
+            </nav>
           </div>
         </header>
         {children}

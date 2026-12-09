@@ -1,3 +1,4 @@
+import { dataRelease } from "./data-release";
 import { forestPreliminary } from "./forest-preliminary";
 import { progressUpdate } from "./progress-update";
 import { studyBegins } from "./study-begins";
@@ -8,6 +9,7 @@ export type { Post } from "./types";
 
 /** Newest first. */
 export const posts: Post[] = [
+  dataRelease,
   studyProposal,
   studyBegins,
   progressUpdate,

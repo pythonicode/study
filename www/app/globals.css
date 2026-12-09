@@ -102,6 +102,52 @@ a:focus-visible {
   color: var(--muted);
 }
 
+.masthead-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+
+.masthead-actions a {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-decoration: none;
+  border: 1px solid var(--rule-strong);
+  padding: 0.4rem 0.7rem;
+}
+
+.masthead-actions a:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.masthead-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  background: transparent;
+  border: 1px solid var(--rule);
+  padding: 0.4rem 0.7rem;
+  cursor: default;
+}
+
+.badge {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--ink-soft);
+  background: var(--tint);
+  padding: 0.12rem 0.35rem;
+}
+
 /* Notes */
 
 main {
@@ -808,4 +854,126 @@ table.data .num {
 
 .site-footer-inner p {
   margin: 0;
+}
+
+/* Playground */
+
+.playground {
+  max-width: 70rem;
+  padding-top: 2.25rem;
+}
+
+.playground h1 {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.7rem, 1.35rem + 1.2vw, 2.15rem);
+  font-weight: 560;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+
+.playground .lede {
+  max-width: 40rem;
+}
+
+.playground-status,
+.playground-note,
+.playground-count {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.playground-note {
+  margin: 0.85rem 0 0;
+}
+
+.playground-app {
+  margin-top: 1.5rem;
+}
+
+.playground .finding-switch {
+  flex-wrap: wrap;
+}
+
+.playground-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.85rem 0 1.25rem;
+}
+
+.playground-actions a,
+.playground-actions button,
+.playground-table th button {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--ink);
+  background: transparent;
+  border: 1px solid var(--rule-strong);
+  padding: 0.4rem 0.7rem;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.playground-actions a:hover,
+.playground-actions button:hover,
+.playground-table th button:hover {
+  border-color: var(--ink);
+}
+
+.playground-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 0.9rem;
+  margin: 0.9rem 0;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+}
+
+.playground-controls input,
+.playground-controls select {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  padding: 0.35rem 0.5rem;
+}
+
+.playground-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.playground-table {
+  max-height: 32rem;
+  overflow: auto;
+  margin-top: 0;
+}
+
+.playground-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--paper);
+}
+
+.playground-table th button {
+  padding: 0;
+  border: 0;
+  font-size: 0.75rem;
+  text-align: inherit;
+}
+
+.playground-facts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 48rem) {
+  .playground-facts {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
