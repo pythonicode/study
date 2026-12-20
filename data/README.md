@@ -38,6 +38,21 @@ Pace is not stored: pace_s_per_km = total_time_s / nominal_distance_m \* 1000; a
 
 session_date, protocol_variant (1-1 | 2-1), conditions_note, hr_recorded.
 
+## survey.parquet (one row per athlete, 20 rows)
+
+athlete_id, age_years, sex (male | female), bmi, sports_gymnasium,
+start_age_years, preferred_discipline (forest | no_preference),
+self_rating_running / self_rating_navigation (1-5),
+terrain_strength (tough | runnable | no_difference),
+training_hours_per_week, orienteering_hours_per_week, alt_training_hours_per_week,
+sessions_per_week (numeric midpoints of the range answers),
+the matching *_raw columns with the original range text,
+orienteering_sessions_per_week, strength_sessions_per_week, interval_sessions_per_week,
+km_per_week, elevation_m_per_week, altitude_last_2y,
+hr_monitor_use (none | some | all), hr_monitor_type (none | chest | wrist | arm_optical).
+
+P09 filled in the survey and has no treadmill or forest sessions. Names are not included.
+
 ## Corrections vs the results sheet
 
 - P12 forest HR: sheet row held another athlete's values; replaced with values from his own file (125,125,135,144,149).

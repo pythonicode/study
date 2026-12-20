@@ -60,7 +60,8 @@ export function counts(rows: Row[], column: string): { value: string; n: number 
   const tally = new Map<string, number>();
   for (const row of rows) {
     const value = row[column];
-    const key = value == null ? "—" : String(value);
+    const key =
+      value == null ? "—" : typeof value === "boolean" ? (value ? "yes" : "no") : String(value);
     tally.set(key, (tally.get(key) ?? 0) + 1);
   }
   return [...tally.entries()]

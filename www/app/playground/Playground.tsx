@@ -12,6 +12,7 @@ import {
   formatCell,
   label,
   loadDataset,
+  surveyRow,
   toCsv,
   type Row,
 } from "./data";
@@ -120,9 +121,9 @@ export function Playground() {
         ))}
       </div>
 
-      {tool === "table" ? <DataTable rows={rows} /> : null}
-      {tool === "summary" ? <Summary rows={rows} /> : null}
-      {tool === "relate" ? <Relate rows={rows} /> : null}
+      {tool === "table" ? <DataTable key={dataset.id} rows={rows} /> : null}
+      {tool === "summary" ? <Summary key={dataset.id} rows={rows} /> : null}
+      {tool === "relate" ? <Relate key={dataset.id} rows={rows} /> : null}
       {tool === "athlete" ? <Athlete tables={tables} /> : null}
       {tool === "threshold" ? <Threshold tables={tables} /> : null}
     </div>
@@ -222,7 +223,9 @@ function DataTable({ rows }: { rows: Row[] }) {
           </tbody>
         </table>
       </div>
-      <p className="table-note">Columns marked * are calculated in the browser and are not in the parquet file.</p>
+      {cols.some((column) => DERIVED.has(column)) ? (
+        <p className="table-note">Columns marked * are calculated in the browser and are not in the parquet file.</p>
+      ) : null}
     </div>
   );
 }
@@ -230,7 +233,16 @@ function DataTable({ rows }: { rows: Row[] }) {
 function Summary({ rows }: { rows: Row[] }) {
   const cols = columns(rows);
   const numericColumns = cols.filter((item) => columnKind(rows, item) === "number");
-  const preferred = ["lactate_mmol", "speed_kmh", "speed_kmh_flat", "forest_v4_kmh", "tm_v4_kmh"];
+  const preferred = [
+    "lactate_mmol",
+    "speed_kmh",
+    "speed_kmh_flat",
+    "forest_v4_kmh",
+    "tm_v4_kmh",
+    "km_per_week",
+    "training_hours_per_week",
+    "age_years",
+  ];
   const [column, setColumn] = useState(
     preferred.find((item) => numericColumns.includes(item)) ?? numericColumns[0] ?? cols[0],
   );
@@ -296,8 +308,15 @@ function Summary({ rows }: { rows: Row[] }) {
 
 function Relate({ rows }: { rows: Row[] }) {
   const numeric = columns(rows).filter((column) => columnKind(rows, column) === "number");
-  const [x, setX] = useState(numeric[0] ?? "");
-  const [y, setY] = useState(numeric[1] ?? numeric[0] ?? "");
+  const preferredX = ["training_hours_per_week", "speed_kmh_flat", "tm_v4_kmh", "speed_kmh"];
+  const preferredY = ["km_per_week", "lactate_mmol", "forest_v4_kmh"];
+  const [x, setX] = useState(preferredX.find((item) => numeric.includes(item)) ?? numeric[0] ?? "");
+  const [y, setY] = useState(
+    preferredY.find((item) => numeric.includes(item) && item !== x) ??
+      numeric.find((item) => item !== x) ??
+      numeric[0] ??
+      "",
+  );
   const points = x && y ? pairs(rows, x, y) : [];
   const fit = points.length > 2 ? line(points.map((point) => point.x), points.map((point) => point.y)) : null;
 
@@ -343,6 +362,7 @@ function Athlete({ tables }: { tables: Record<string, Row[]> }) {
   const reps = (tables.forest_reps ?? []).filter((row) => row.athlete_id === id);
   const treadmill = tables.treadmill_sessions?.find((row) => row.athlete_id === id);
   const forest = tables.forest_sessions?.find((row) => row.athlete_id === id);
+  const survey = surveyRow(tables, id);
 
   const lactate: { name: string; points: Point[] }[] = [
     { name: "Treadmill", points: series(stages, "speed_kmh_flat", "lactate_mmol", "stage") },
@@ -363,10 +383,31 @@ function Athlete({ tables }: { tables: Record<string, Row[]> }) {
         </select>
       </div>
       <p className="playground-note">
-        {treadmill?.site ? `Treadmill at ${treadmill.site}. ` : ""}
-        {typeof forest?.session_date === "string" ? `Forest on ${forest.session_date}. ` : ""}
+        {treadmill?.site ? `Treadmill at ${treadmill.site}. ` : "No treadmill session. "}
+        {typeof forest?.session_date === "string" ? `Forest on ${forest.session_date}. ` : "No forest session. "}
         {typeof forest?.protocol_variant === "string" ? `Protocol ${forest.protocol_variant}.` : ""}
       </p>
+      {survey ? (
+        <dl className="facts playground-facts">
+          {(
+            [
+              ["Age", survey.age_years],
+              ["Sex", survey.sex],
+              ["BMI", survey.bmi],
+              ["Training h / week", survey.training_hours_per_week],
+              ["km / week", survey.km_per_week],
+              ["Terrain", survey.terrain_strength],
+              ["Discipline", survey.preferred_discipline],
+              ["Started", survey.start_age_years],
+            ] as const
+          ).map(([name, value]) => (
+            <div key={name}>
+              <dt>{name}</dt>
+              <dd>{formatCell(typeof value === "string" ? value.replaceAll("_", " ") : value)}</dd>
+            </div>
+          ))}
+        </dl>
+      ) : null}
       <div className="chart-pair">
         <SeriesChart title="Lactate" xLabel="km/h" yLabel="mmol/L" series={lactate} />
         <SeriesChart title="Heart rate" xLabel="km/h" yLabel="bpm" series={heart} />
@@ -380,11 +421,16 @@ function Threshold({ tables }: { tables: Record<string, Row[]> }) {
   const [hideFlags, setHideFlags] = useState(false);
   const [hideLow, setHideLow] = useState(false);
   const [site, setSite] = useState("all");
+  const [sex, setSex] = useState("all");
   const source = adjusted ? "speed_at_4mmol_date_adjusted" : "speed_at_4mmol";
   const rows = (tables[source] ?? []).filter((row) => {
     if (hideFlags && row.forest_condition_flag) return false;
     if (hideLow && (row.tm_low_confidence || row.forest_low_confidence)) return false;
     if (site !== "all" && row.tm_site !== site) return false;
+    if (sex !== "all") {
+      const survey = typeof row.athlete_id === "string" ? surveyRow(tables, row.athlete_id) : undefined;
+      if (survey?.sex !== sex) return false;
+    }
     return true;
   });
   const points: Point[] = rows.flatMap((row) => {
@@ -422,6 +468,11 @@ function Threshold({ tables }: { tables: Record<string, Row[]> }) {
           <option value="all">Both sites</option>
           <option value="IFK">IFK</option>
           <option value="CHP">CHP</option>
+        </select>
+        <select aria-label="Sex" value={sex} onChange={(event) => setSex(event.target.value)}>
+          <option value="all">All sexes</option>
+          <option value="female">Female</option>
+          <option value="male">Male</option>
         </select>
       </div>
       {points.length > 2 && fit ? (

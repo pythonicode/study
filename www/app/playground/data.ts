@@ -58,6 +58,13 @@ export const DATASETS: Dataset[] = [
     description:
       "Forest speed at 4 mmol/L scaled to 1 October 2026. Treadmill speed is unchanged.",
   },
+  {
+    id: "survey",
+    file: "survey.parquet",
+    title: "Survey",
+    description:
+      "One row per athlete. Range answers are stored as the original text and as a midpoint. P09 filled in the survey and has no test sessions.",
+  },
 ];
 
 const BELT: Record<string, number> = { IFK: 0.943, CHP: 1 };
@@ -153,6 +160,10 @@ export function athletes(tables: Record<string, Row[]>): string[] {
   return [...ids].sort();
 }
 
+export function surveyRow(tables: Record<string, Row[]>, id: string): Row | undefined {
+  return tables.survey?.find((row) => row.athlete_id === id);
+}
+
 export function toCsv(rows: Row[]): string {
   const keys = columns(rows);
   const escape = (value: Cell) => {
@@ -181,9 +192,38 @@ export function formatCell(value: Cell | undefined): string {
   if (typeof value === "number") {
     return value.toLocaleString("en-GB", { maximumFractionDigits: 3 });
   }
-  return value;
+  return value.replaceAll("_", " ");
 }
 
+const LABELS: Record<string, string> = {
+  athlete_id: "Athlete",
+  age_years: "Age",
+  sex: "Sex",
+  bmi: "BMI",
+  sports_gymnasium: "Sports gymnasium",
+  start_age_years: "Started orienteering",
+  preferred_discipline: "Preferred discipline",
+  self_rating_running: "Running rating",
+  self_rating_navigation: "Navigation rating",
+  terrain_strength: "Terrain strength",
+  training_hours_per_week: "Training hours / week",
+  training_hours_per_week_raw: "Training hours / week (answer)",
+  orienteering_hours_per_week: "Orienteering hours / week",
+  orienteering_hours_per_week_raw: "Orienteering hours / week (answer)",
+  alt_training_hours_per_week: "Other training hours / week",
+  alt_training_hours_per_week_raw: "Other training hours / week (answer)",
+  sessions_per_week: "Sessions / week",
+  sessions_per_week_raw: "Sessions / week (answer)",
+  orienteering_sessions_per_week: "Orienteering sessions / week",
+  strength_sessions_per_week: "Strength sessions / week",
+  interval_sessions_per_week: "Interval sessions / week",
+  km_per_week: "km / week",
+  elevation_m_per_week: "Elevation m / week",
+  altitude_last_2y: "Altitude in last 2 years",
+  hr_monitor_use: "HR monitor use",
+  hr_monitor_type: "HR monitor type",
+};
+
 export function label(column: string): string {
-  return column.replaceAll("_", " ");
+  return LABELS[column] ?? column.replaceAll("_", " ");
 }
