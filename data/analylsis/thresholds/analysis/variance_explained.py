@@ -61,5 +61,5 @@ def report(d, label):
         f"noise-corrected partial r = {dis:.2f} -> partial R2 ~ {min(dis,1)**2:.2f}")
   print(f"Mean jackknife SE: treadmill {d.tm_se.mean():.2f} km/h, forest {d.f_se.mean():.2f} km/h")
 
-report(r[r.forest_condition_flag.isna()], 'Excluding outlier conditions (Guilhem, Johan)')
+report(r[r.forest_condition_flag.isna()], 'Excluding outlier conditions (P05, P16)')
 report(r, 'All athletes')
