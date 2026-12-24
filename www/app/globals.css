@@ -892,6 +892,44 @@ table.data .num {
   margin-top: 1.5rem;
 }
 
+.playground-prompts {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0 0 1.25rem;
+  padding: 0;
+  list-style: none;
+}
+
+.playground-prompts button,
+.text-button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: var(--rule-strong);
+  cursor: pointer;
+}
+
+.playground-prompts button:hover,
+.text-button:hover {
+  text-decoration-color: var(--ink);
+}
+
+.playground-residual button {
+  grid-template-columns: 2.6rem 1fr 4.2rem;
+}
+
+.playground .text-button {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
 .playground .finding-switch {
   flex-wrap: wrap;
 }
@@ -974,6 +1012,6 @@ table.data .num {
 
 @media (min-width: 48rem) {
   .playground-facts {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }

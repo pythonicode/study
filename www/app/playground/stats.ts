@@ -86,6 +86,33 @@ function ranks(values: number[]): number[] {
   return ranked;
 }
 
+export function rSquared(xs: number[], ys: number[]): number {
+  const r = pearson(xs, ys);
+  return r * r;
+}
+
+export function withResiduals(rows: Row[]): Row[] {
+  const pairs = rows.filter(
+    (row) => typeof row.tm_v4_kmh === "number" && typeof row.forest_v4_kmh === "number",
+  );
+  if (pairs.length < 3) return rows;
+  const fit = line(
+    pairs.map((row) => row.tm_v4_kmh as number),
+    pairs.map((row) => row.forest_v4_kmh as number),
+  );
+  return rows.map((row) => {
+    if (typeof row.tm_v4_kmh !== "number" || typeof row.forest_v4_kmh !== "number") {
+      return { ...row, predicted_forest_v4_kmh: null, residual_forest_kmh: null };
+    }
+    const predicted = fit.intercept + fit.slope * row.tm_v4_kmh;
+    return {
+      ...row,
+      predicted_forest_v4_kmh: predicted,
+      residual_forest_kmh: row.forest_v4_kmh - predicted,
+    };
+  });
+}
+
 export function pearson(xs: number[], ys: number[]): number {
   const n = xs.length;
   const mx = mean(xs);

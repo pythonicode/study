@@ -12,12 +12,16 @@ export function Scatter({
   xLabel,
   yLabel,
   fit = false,
+  selected,
+  onSelect,
 }: {
   title: string;
   points: Point[];
   xLabel: string;
   yLabel: string;
   fit?: boolean;
+  selected?: string;
+  onSelect?: (label: string) => void;
 }) {
   const pad = { top: 28, right: 16, bottom: 42, left: 52 };
   const innerW = WIDTH - pad.left - pad.right;
@@ -59,17 +63,28 @@ export function Scatter({
             y2={sy(fitted.intercept + fitted.slope * (x1 + xPad))}
           />
         ) : null}
-        {points.map((point, index) => (
-          <circle
-            key={`${point.label ?? ""}-${index}`}
-            className={point.group === "CHP" ? "chart-marker" : "chart-point"}
-            cx={sx(point.x)}
-            cy={sy(point.y)}
-            r={point.group === "CHP" ? 4.5 : 4}
-          >
-            {point.label ? <title>{point.label}</title> : null}
-          </circle>
-        ))}
+        {points.map((point, index) => {
+          const active = Boolean(point.label && point.label === selected);
+          return (
+            <circle
+              key={`${point.label ?? ""}-${index}`}
+              className={
+                active ? "chart-marker" : point.group === "CHP" ? "chart-marker" : "chart-point"
+              }
+              cx={sx(point.x)}
+              cy={sy(point.y)}
+              r={active ? 6 : point.group === "CHP" ? 4.5 : 4}
+              style={onSelect && point.label ? { cursor: "pointer" } : undefined}
+              onClick={
+                onSelect && point.label
+                  ? () => onSelect(point.label ?? "")
+                  : undefined
+              }
+            >
+              {point.label ? <title>{point.label}</title> : null}
+            </circle>
+          );
+        })}
       </svg>
       {groups.length > 1 ? (
         <ul className="chart-legend">

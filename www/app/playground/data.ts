@@ -63,7 +63,7 @@ export const DATASETS: Dataset[] = [
     file: "survey.parquet",
     title: "Survey",
     description:
-      "One row per athlete. Range answers are stored as the original text and as a midpoint. P09 filled in the survey and has no test sessions.",
+      "One row per athlete. Range answers are stored as the original text and as a midpoint. Includes training, injury, and kit questions. P09 filled in the survey and has no test sessions.",
   },
 ];
 
@@ -83,7 +83,7 @@ function minetti(i: number) {
 
 const GRADE_FACTOR = minetti(0.02) / minetti(0);
 
-export const DERIVED = new Set(["speed_kmh_flat", "speed_kmh"]);
+export const DERIVED = new Set(["speed_kmh_flat", "speed_kmh", "pace_min_km"]);
 
 function cell(value: unknown): Cell {
   if (value == null) return null;
@@ -107,14 +107,22 @@ export function withDerived(id: string, rows: Row[]): Row[] {
       const set = row.speed_kmh_set;
       const speed =
         site != null && typeof set === "number" ? set * site * GRADE_FACTOR : null;
-      return { ...row, speed_kmh_flat: speed };
+      return {
+        ...row,
+        speed_kmh_flat: speed,
+        pace_min_km: typeof speed === "number" && speed > 0 ? 60 / speed : null,
+      };
     });
   }
   if (id === "forest_reps") {
     return rows.map((row) => {
       const time = row.adj_time_s;
       const speed = typeof time === "number" && time > 0 ? (685 / time) * 3.6 : null;
-      return { ...row, speed_kmh: speed };
+      return {
+        ...row,
+        speed_kmh: speed,
+        pace_min_km: typeof speed === "number" && speed > 0 ? 60 / speed : null,
+      };
     });
   }
   return rows;
@@ -164,6 +172,31 @@ export function surveyRow(tables: Record<string, Row[]>, id: string): Row | unde
   return tables.survey?.find((row) => row.athlete_id === id);
 }
 
+export function speedRow(
+  tables: Record<string, Row[]>,
+  id: string,
+  adjusted = false,
+): Row | undefined {
+  const rows = tables[adjusted ? "speed_at_4mmol_date_adjusted" : "speed_at_4mmol"] ?? [];
+  return rows.find((row) => row.athlete_id === id);
+}
+
+export function athleteMeasures(tables: Record<string, Row[]>, adjusted = false): Row[] {
+  return athletes(tables).map((id) => {
+    const survey = surveyRow(tables, id) ?? {};
+    const speed = speedRow(tables, id, adjusted) ?? {};
+    const tm = typeof speed.tm_v4_kmh === "number" ? speed.tm_v4_kmh : null;
+    const forest = typeof speed.forest_v4_kmh === "number" ? speed.forest_v4_kmh : null;
+    return {
+      ...survey,
+      ...speed,
+      athlete_id: id,
+      tm_pace_min_km: tm != null && tm > 0 ? 60 / tm : null,
+      forest_pace_min_km: forest != null && forest > 0 ? 60 / forest : null,
+    };
+  });
+}
+
 export function toCsv(rows: Row[]): string {
   const keys = columns(rows);
   const escape = (value: Cell) => {
@@ -192,7 +225,24 @@ export function formatCell(value: Cell | undefined): string {
   if (typeof value === "number") {
     return value.toLocaleString("en-GB", { maximumFractionDigits: 3 });
   }
-  return value.replaceAll("_", " ");
+  return value.replaceAll("_", " ").replaceAll(";", ", ");
+}
+
+export function formatPace(speedKmh: Cell | undefined): string {
+  if (typeof speedKmh !== "number" || speedKmh <= 0) return "—";
+  return formatPaceMinutes(60 / speedKmh);
+}
+
+export function formatPaceMinutes(pace: Cell | undefined): string {
+  if (typeof pace !== "number" || pace <= 0) return "—";
+  const total = Math.round(pace * 60);
+  const minutes = Math.floor(total / 60);
+  const seconds = total % 60;
+  return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
+
+export function formatMaybePace(column: string, value: Cell | undefined): string {
+  return column.includes("pace") ? formatPaceMinutes(value) : formatCell(value);
 }
 
 const LABELS: Record<string, string> = {
@@ -222,6 +272,67 @@ const LABELS: Record<string, string> = {
   altitude_last_2y: "Altitude in last 2 years",
   hr_monitor_use: "HR monitor use",
   hr_monitor_type: "HR monitor type",
+  ankle_tape: "Ankle tape",
+  ankle_brace: "Ankle brace",
+  injury_2wk_off: "Injury, 2 weeks off",
+  injury_regions: "Injury regions",
+  sports_surgery: "Sports surgery",
+  competition_shoe_studded: "Studded competition shoes",
+  reports_nomio_use: "Reports Nomio use",
+  speed_kmh_set: "Dial speed",
+  speed_kmh_flat: "Flat-equivalent speed",
+  speed_kmh: "Loop speed",
+  pace_min_km: "Pace",
+  lactate_mmol: "Lactate",
+  hr_bpm: "Heart rate",
+  rpe_borg: "RPE",
+  stage: "Stage",
+  site: "Site",
+  lactate_flag: "Lactate flag",
+  hr_flag: "HR flag",
+  note: "Note",
+  test_date: "Test date",
+  grade_pct: "Grade %",
+  treadmill_id: "Treadmill",
+  hr_recorded: "HR recorded",
+  speed_factor_no_load: "Unloaded belt factor",
+  speed_factor_loaded: "Loaded belt factor",
+  applies_to: "Applies to",
+  rep: "Rep",
+  short_count: "Short loops",
+  long_count: "Long loops",
+  nominal_distance_m: "Nominal distance m",
+  total_time_s: "Total time s",
+  adj_time_s: "Adjusted time s",
+  gps_distance_m: "GPS distance m",
+  adj_gps_distance_m: "Adjusted GPS distance m",
+  start_type: "Start",
+  session_date: "Session date",
+  protocol_variant: "Protocol",
+  conditions_note: "Conditions",
+  tm_v4_kmh: "Treadmill speed at 4 mmol/L",
+  forest_v4_kmh: "Forest speed at 4 mmol/L",
+  tm_loo_range_kmh: "Treadmill leave-one-out range",
+  forest_loo_range_kmh: "Forest leave-one-out range",
+  tm_n_points: "Treadmill points",
+  forest_n_points: "Forest points",
+  tm_n_flagged_excluded: "Treadmill flagged excluded",
+  forest_n_flagged_excluded: "Forest flagged excluded",
+  tm_loo_unbracketed: "Treadmill unbracketed",
+  forest_loo_unbracketed: "Forest unbracketed",
+  tm_low_confidence: "Treadmill low confidence",
+  forest_low_confidence: "Forest low confidence",
+  tm_site: "Treadmill site",
+  forest_condition_flag: "Forest condition flag",
+  ratio_forest_tm: "Forest / treadmill ratio",
+  diff_tm_minus_forest_kmh: "Treadmill minus forest km/h",
+  days_from_ref: "Days from 1 October",
+  date_factor: "Date factor",
+  forest_v4_raw_kmh: "Unadjusted forest speed",
+  tm_pace_min_km: "Treadmill pace at 4 mmol/L",
+  forest_pace_min_km: "Forest pace at 4 mmol/L",
+  residual_forest_kmh: "Forest leftover",
+  predicted_forest_v4_kmh: "Predicted forest speed",
 };
 
 export function label(column: string): string {

@@ -5,8 +5,9 @@ function Body() {
   return (
     <>
       <p className="lede">
-        The anonymised tables are in the playground. Filter a table, compare
-        two measures, follow one athlete, or download the parquet files. Names
+        The anonymised tables are in the playground. Compare treadmill and
+        forest threshold, see who holds more forest speed than the treadmill
+        predicts, follow one athlete, or download the parquet files. Names
         are not included.
       </p>
       <p>

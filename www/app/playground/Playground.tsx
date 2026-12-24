@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Scatter, SeriesChart, type Point } from "./Charts";
+import { Ask } from "./Ask";
+import { AthleteView } from "./AthleteView";
+import { Scatter } from "./Charts";
 import {
   DATASETS,
   DERIVED,
@@ -10,29 +12,58 @@ import {
   columns,
   download,
   formatCell,
+  formatMaybePace,
   label,
   loadDataset,
-  surveyRow,
   toCsv,
   type Row,
 } from "./data";
+import { Leftover } from "./Leftover";
 import { counts, line, pairs, pearson, spearman, summarise } from "./stats";
+import { Transfer } from "./Transfer";
 
-type Tool = "table" | "summary" | "relate" | "athlete" | "threshold";
+type Tool = "transfer" | "athlete" | "leftover" | "ask" | "tables";
+type TableTool = "table" | "summary" | "relate";
 
 const TOOLS: { id: Tool; name: string }[] = [
-  { id: "table", name: "Table" },
-  { id: "summary", name: "Summarise" },
-  { id: "relate", name: "Relate" },
+  { id: "transfer", name: "Transfer" },
   { id: "athlete", name: "Athlete" },
-  { id: "threshold", name: "4 mmol/L" },
+  { id: "leftover", name: "Leftover" },
+  { id: "ask", name: "Ask" },
+  { id: "tables", name: "Tables" },
+];
+
+const PROMPTS: {
+  question: string;
+  tool: Tool;
+  ask?: { x: string; y: string };
+}[] = [
+  { question: "Does treadmill threshold predict forest threshold?", tool: "transfer" },
+  { question: "Who holds more forest speed than the treadmill predicts?", tool: "leftover" },
+  { question: "What do one athlete’s two tests look like?", tool: "athlete" },
+  {
+    question: "Does rough-ground strength show up in the leftover?",
+    tool: "ask",
+    ask: { x: "terrain_strength", y: "residual_forest_kmh" },
+  },
+  {
+    question: "Does weekly climbing relate to forest threshold?",
+    tool: "ask",
+    ask: { x: "elevation_m_per_week", y: "forest_v4_kmh" },
+  },
+  {
+    question: "Does RPE track lactate on the treadmill?",
+    tool: "ask",
+    ask: { x: "lactate_mmol", y: "rpe_borg" },
+  },
 ];
 
 export function Playground() {
   const [tables, setTables] = useState<Record<string, Row[]> | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [active, setActive] = useState(DATASETS[0].id);
-  const [tool, setTool] = useState<Tool>("table");
+  const [tool, setTool] = useState<Tool>("transfer");
+  const [athleteId, setAthleteId] = useState("P01");
+  const [ask, setAsk] = useState({ source: "athlete_measures", x: "tm_v4_kmh", y: "forest_v4_kmh" });
 
   useEffect(() => {
     let cancelled = false;
@@ -40,7 +71,12 @@ export function Playground() {
       DATASETS.map(async (dataset) => [dataset.id, await loadDataset(dataset)] as const),
     )
       .then((entries) => {
-        if (!cancelled) setTables(Object.fromEntries(entries));
+        if (!cancelled) {
+          const next = Object.fromEntries(entries);
+          setTables(next);
+          const ids = athletes(next);
+          setAthleteId((current) => (ids.includes(current) ? current : (ids[0] ?? "")));
+        }
       })
       .catch(() => {
         if (!cancelled) {
@@ -57,56 +93,33 @@ export function Playground() {
   if (error) return <p className="note">{error}</p>;
   if (!tables) return <p className="playground-status">Reading the tables…</p>;
 
-  const dataset = DATASETS.find((item) => item.id === active) ?? DATASETS[0];
-  const rows = tables[dataset.id] ?? [];
-  const usesTable = tool === "table" || tool === "summary" || tool === "relate";
+  const openAthlete = (id: string) => {
+    setAthleteId(id);
+    setTool("athlete");
+  };
 
   return (
     <div className="playground-app">
-      {usesTable ? (
-        <div className="finding-switch" role="tablist" aria-label="Table">
-          {DATASETS.map((item) => (
+      <ul className="playground-prompts">
+        {PROMPTS.map((prompt) => (
+          <li key={prompt.question}>
             <button
-              key={item.id}
               type="button"
-              aria-pressed={item.id === dataset.id}
-              onClick={() => setActive(item.id)}
+              onClick={() => {
+                setTool(prompt.tool);
+                if (prompt.ask) {
+                  setAsk({
+                    source: prompt.ask.x === "lactate_mmol" ? "treadmill_stages" : "athlete_measures",
+                    ...prompt.ask,
+                  });
+                }
+              }}
             >
-              {item.title}
+              {prompt.question}
             </button>
-          ))}
-        </div>
-      ) : null}
-      {usesTable ? <p className="playground-note">{dataset.description}</p> : null}
-      {usesTable ? (
-        <p className="playground-actions">
-          <a href={`/playground-data/${dataset.file}`} download>
-            Download parquet
-          </a>
-          <button
-            type="button"
-            onClick={() =>
-              download(
-                `${dataset.id}.csv`,
-                new Blob([toCsv(rows)], { type: "text/csv" }),
-              )
-            }
-          >
-            Download CSV
-          </button>
-        </p>
-      ) : (
-        <details className="data-details">
-          <summary>Download the tables</summary>
-          <p className="playground-actions">
-            {DATASETS.map((item) => (
-              <a key={item.id} href={`/playground-data/${item.file}`} download>
-                {item.title}
-              </a>
-            ))}
-          </p>
-        </details>
-      )}
+          </li>
+        ))}
+      </ul>
 
       <div className="finding-switch" role="tablist" aria-label="Tool">
         {TOOLS.map((item) => (
@@ -121,11 +134,81 @@ export function Playground() {
         ))}
       </div>
 
+      {tool === "transfer" ? (
+        <Transfer tables={tables} selected={athleteId} onSelect={openAthlete} />
+      ) : null}
+      {tool === "athlete" ? (
+        <AthleteView tables={tables} id={athleteId} onIdChange={setAthleteId} />
+      ) : null}
+      {tool === "leftover" ? (
+        <Leftover tables={tables} selected={athleteId} onSelect={openAthlete} />
+      ) : null}
+      {tool === "ask" ? (
+        <Ask
+          key={`${ask.source}-${ask.x}-${ask.y}`}
+          tables={tables}
+          source={ask.source}
+          x={ask.x}
+          y={ask.y}
+          onChange={setAsk}
+          onSelect={openAthlete}
+        />
+      ) : null}
+      {tool === "tables" ? <Tables tables={tables} /> : null}
+    </div>
+  );
+}
+
+function Tables({ tables }: { tables: Record<string, Row[]> }) {
+  const [active, setActive] = useState(DATASETS[0].id);
+  const [tool, setTool] = useState<TableTool>("table");
+  const dataset = DATASETS.find((item) => item.id === active) ?? DATASETS[0];
+  const rows = tables[dataset.id] ?? [];
+
+  return (
+    <div>
+      <div className="finding-switch" role="tablist" aria-label="Table">
+        {DATASETS.map((item) => (
+          <button
+            key={item.id}
+            type="button"
+            aria-pressed={item.id === dataset.id}
+            onClick={() => setActive(item.id)}
+          >
+            {item.title}
+          </button>
+        ))}
+      </div>
+      <p className="playground-note">{dataset.description}</p>
+      <p className="playground-actions">
+        <a href={`/playground-data/${dataset.file}`} download>
+          Download parquet
+        </a>
+        <button
+          type="button"
+          onClick={() =>
+            download(`${dataset.id}.csv`, new Blob([toCsv(rows)], { type: "text/csv" }))
+          }
+        >
+          Download CSV
+        </button>
+      </p>
+      <div className="finding-switch" role="tablist" aria-label="Table tool">
+        {(
+          [
+            ["table", "Table"],
+            ["summary", "Summarise"],
+            ["relate", "Relate"],
+          ] as const
+        ).map(([id, name]) => (
+          <button key={id} type="button" aria-pressed={tool === id} onClick={() => setTool(id)}>
+            {name}
+          </button>
+        ))}
+      </div>
       {tool === "table" ? <DataTable key={dataset.id} rows={rows} /> : null}
       {tool === "summary" ? <Summary key={dataset.id} rows={rows} /> : null}
       {tool === "relate" ? <Relate key={dataset.id} rows={rows} /> : null}
-      {tool === "athlete" ? <Athlete tables={tables} /> : null}
-      {tool === "threshold" ? <Threshold tables={tables} /> : null}
     </div>
   );
 }
@@ -215,7 +298,7 @@ function DataTable({ rows }: { rows: Row[] }) {
                     key={column}
                     className={columnKind(rows, column) === "number" ? "num" : undefined}
                   >
-                    {formatCell(row[column])}
+                    {formatMaybePace(column, row[column])}
                   </td>
                 ))}
               </tr>
@@ -278,7 +361,11 @@ function Summary({ rows }: { rows: Row[] }) {
           ).map(([name, value]) => (
             <div key={name}>
               <dt>{name}</dt>
-              <dd>{typeof value === "number" ? formatCell(value) : value}</dd>
+              <dd>
+                {typeof value === "number"
+                  ? formatMaybePace(column, value)
+                  : value}
+              </dd>
             </div>
           ))}
         </dl>
@@ -294,7 +381,7 @@ function Summary({ rows }: { rows: Row[] }) {
             <tbody>
               {listed?.map((item) => (
                 <tr key={item.value}>
-                  <td>{item.value}</td>
+                  <td>{item.value === "—" ? item.value : formatCell(item.value)}</td>
                   <td className="num">{item.n}</td>
                 </tr>
               ))}
@@ -353,156 +440,6 @@ function Relate({ rows }: { rows: Row[] }) {
       )}
     </div>
   );
-}
-
-function Athlete({ tables }: { tables: Record<string, Row[]> }) {
-  const ids = athletes(tables);
-  const [id, setId] = useState(ids[0] ?? "");
-  const stages = (tables.treadmill_stages ?? []).filter((row) => row.athlete_id === id);
-  const reps = (tables.forest_reps ?? []).filter((row) => row.athlete_id === id);
-  const treadmill = tables.treadmill_sessions?.find((row) => row.athlete_id === id);
-  const forest = tables.forest_sessions?.find((row) => row.athlete_id === id);
-  const survey = surveyRow(tables, id);
-
-  const lactate: { name: string; points: Point[] }[] = [
-    { name: "Treadmill", points: series(stages, "speed_kmh_flat", "lactate_mmol", "stage") },
-    { name: "Forest", points: series(reps, "speed_kmh", "lactate_mmol", "rep") },
-  ];
-  const heart: { name: string; points: Point[] }[] = [
-    { name: "Treadmill", points: series(stages, "speed_kmh_flat", "hr_bpm", "stage") },
-    { name: "Forest", points: series(reps, "speed_kmh", "hr_bpm", "rep") },
-  ];
-
-  return (
-    <div>
-      <div className="playground-controls">
-        <select aria-label="Athlete" value={id} onChange={(event) => setId(event.target.value)}>
-          {ids.map((athlete) => (
-            <option key={athlete}>{athlete}</option>
-          ))}
-        </select>
-      </div>
-      <p className="playground-note">
-        {treadmill?.site ? `Treadmill at ${treadmill.site}. ` : "No treadmill session. "}
-        {typeof forest?.session_date === "string" ? `Forest on ${forest.session_date}. ` : "No forest session. "}
-        {typeof forest?.protocol_variant === "string" ? `Protocol ${forest.protocol_variant}.` : ""}
-      </p>
-      {survey ? (
-        <dl className="facts playground-facts">
-          {(
-            [
-              ["Age", survey.age_years],
-              ["Sex", survey.sex],
-              ["BMI", survey.bmi],
-              ["Training h / week", survey.training_hours_per_week],
-              ["km / week", survey.km_per_week],
-              ["Terrain", survey.terrain_strength],
-              ["Discipline", survey.preferred_discipline],
-              ["Started", survey.start_age_years],
-            ] as const
-          ).map(([name, value]) => (
-            <div key={name}>
-              <dt>{name}</dt>
-              <dd>{formatCell(typeof value === "string" ? value.replaceAll("_", " ") : value)}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
-      <div className="chart-pair">
-        <SeriesChart title="Lactate" xLabel="km/h" yLabel="mmol/L" series={lactate} />
-        <SeriesChart title="Heart rate" xLabel="km/h" yLabel="bpm" series={heart} />
-      </div>
-    </div>
-  );
-}
-
-function Threshold({ tables }: { tables: Record<string, Row[]> }) {
-  const [adjusted, setAdjusted] = useState(false);
-  const [hideFlags, setHideFlags] = useState(false);
-  const [hideLow, setHideLow] = useState(false);
-  const [site, setSite] = useState("all");
-  const [sex, setSex] = useState("all");
-  const source = adjusted ? "speed_at_4mmol_date_adjusted" : "speed_at_4mmol";
-  const rows = (tables[source] ?? []).filter((row) => {
-    if (hideFlags && row.forest_condition_flag) return false;
-    if (hideLow && (row.tm_low_confidence || row.forest_low_confidence)) return false;
-    if (site !== "all" && row.tm_site !== site) return false;
-    if (sex !== "all") {
-      const survey = typeof row.athlete_id === "string" ? surveyRow(tables, row.athlete_id) : undefined;
-      if (survey?.sex !== sex) return false;
-    }
-    return true;
-  });
-  const points: Point[] = rows.flatMap((row) => {
-    if (typeof row.tm_v4_kmh !== "number" || typeof row.forest_v4_kmh !== "number") return [];
-    return [
-      {
-        x: row.tm_v4_kmh,
-        y: row.forest_v4_kmh,
-        label: typeof row.athlete_id === "string" ? row.athlete_id : "",
-        group: typeof row.tm_site === "string" ? row.tm_site : undefined,
-      },
-    ];
-  });
-  const fit = points.length > 2 ? line(points.map((point) => point.x), points.map((point) => point.y)) : null;
-  const ratios = rows
-    .map((row) => row.ratio_forest_tm)
-    .filter((value): value is number => typeof value === "number");
-
-  return (
-    <div>
-      <div className="playground-controls">
-        <label>
-          <input type="checkbox" checked={adjusted} onChange={(event) => setAdjusted(event.target.checked)} />
-          Date-adjusted forest speed
-        </label>
-        <label>
-          <input type="checkbox" checked={hideFlags} onChange={(event) => setHideFlags(event.target.checked)} />
-          Hide flagged forest conditions
-        </label>
-        <label>
-          <input type="checkbox" checked={hideLow} onChange={(event) => setHideLow(event.target.checked)} />
-          Hide low-confidence estimates
-        </label>
-        <select aria-label="Site" value={site} onChange={(event) => setSite(event.target.value)}>
-          <option value="all">Both sites</option>
-          <option value="IFK">IFK</option>
-          <option value="CHP">CHP</option>
-        </select>
-        <select aria-label="Sex" value={sex} onChange={(event) => setSex(event.target.value)}>
-          <option value="all">All sexes</option>
-          <option value="female">Female</option>
-          <option value="male">Male</option>
-        </select>
-      </div>
-      {points.length > 2 && fit ? (
-        <>
-          <p>
-            n = {points.length}. Pearson r = {formatCell(pearson(points.map((p) => p.x), points.map((p) => p.y)))}.
-            Spearman rho = {formatCell(spearman(points.map((p) => p.x), points.map((p) => p.y)))}. Forest ={" "}
-            {formatCell(fit.slope)} × treadmill {fit.intercept >= 0 ? "+" : "−"} {formatCell(Math.abs(fit.intercept))}.
-            Mean ratio {formatCell(ratios.reduce((sum, value) => sum + value, 0) / ratios.length)}.
-          </p>
-          <Scatter
-            title="Forest speed at 4 mmol/L against treadmill speed"
-            points={points}
-            xLabel="Treadmill km/h"
-            yLabel="Forest km/h"
-            fit
-          />
-        </>
-      ) : (
-        <p>Not enough complete pairs for a line.</p>
-      )}
-    </div>
-  );
-}
-
-function series(rows: Row[], x: string, y: string, step: string): Point[] {
-  return rows.flatMap((row) => {
-    if (typeof row[x] !== "number" || typeof row[y] !== "number") return [];
-    return [{ x: row[x], y: row[y], label: `${step} ${formatCell(row[step])}` }];
-  });
 }
 
 function compare(a: Row[string] | undefined, b: Row[string] | undefined): number {

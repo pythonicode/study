@@ -49,7 +49,9 @@ sessions_per_week (numeric midpoints of the range answers),
 the matching *_raw columns with the original range text,
 orienteering_sessions_per_week, strength_sessions_per_week, interval_sessions_per_week,
 km_per_week, elevation_m_per_week, altitude_last_2y,
-hr_monitor_use (none | some | all), hr_monitor_type (none | chest | wrist | arm_optical).
+hr_monitor_use (none | some | all), hr_monitor_type (none | chest | wrist | arm_optical),
+ankle_tape / ankle_brace (yes | sometimes | no), injury_2wk_off, injury_regions (semicolon-separated),
+sports_surgery, competition_shoe_studded, reports_nomio_use.
 
 P09 filled in the survey and has no treadmill or forest sessions. Names are not included.
 
